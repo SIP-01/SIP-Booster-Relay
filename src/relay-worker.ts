@@ -2143,6 +2143,10 @@ async function handleApiRequest(url: URL, request: Request, env: Env): Promise<R
     return jsonResponse({ error: 'SIP-01 indexing is disabled on this relay' }, 404);
   }
 
+  // Database initialization/migrations ran on the primary immediately before
+  // this handler. Start the API's first read on that same current version;
+  // first-unconstrained could select a lagging replica and report missing
+  // schema objects. Later queries in this session remain sequentially consistent.
   const session = env.RELAY_DATABASE.withSession('first-primary');
 
   if (path === '/api/stats') {
