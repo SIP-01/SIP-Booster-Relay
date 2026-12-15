@@ -397,7 +397,7 @@ function shouldCheckForDuplicates(kind: number): boolean {
 async function validateNIP05FromKind0(pubkey: string, env: Env): Promise<boolean> {
   try {
     const filters = [{ kinds: [0], authors: [pubkey], limit: 1 }];
-    const result = await queryEvents(filters, 'first-unconstrained', env);
+    const result = await queryEvents(filters, 'first-primary', env);
     const metadataEvent = result.events?.[0] ?? null;
 
     if (!metadataEvent) {
@@ -1780,7 +1780,7 @@ async function countEvents(filters: NostrFilter[], bookmark: string, env: Env): 
  */
 async function querySyncItems(filter: NostrFilter, env: Env): Promise<{ items: Array<{ created_at: number; id: string }>; truncated: boolean }> {
   await ensureDatabase(env.RELAY_DATABASE);
-  const session = env.RELAY_DATABASE.withSession('first-unconstrained');
+  const session = env.RELAY_DATABASE.withSession('first-primary');
 
   const conditions: string[] = [
     `NOT EXISTS (
@@ -2075,7 +2075,7 @@ async function handleApiRequest(url: URL, request: Request, env: Env): Promise<R
 
   // Prometheus text exposition (inspired by the Divine fork's metrics work).
   if (path === '/metrics' || path === '/api/metrics') {
-    const session = env.RELAY_DATABASE.withSession('first-unconstrained');
+    const session = env.RELAY_DATABASE.withSession('first-primary');
     const metrics = await sipApi.getMetrics(session);
     let counts: any = null;
     try {
@@ -2117,7 +2117,7 @@ async function handleApiRequest(url: URL, request: Request, env: Env): Promise<R
   }
 
   if (path === '/api/health') {
-    const session = env.RELAY_DATABASE.withSession('first-unconstrained');
+    const session = env.RELAY_DATABASE.withSession('first-primary');
     let events = 0;
     let schemaOk = false;
     try {
@@ -2143,7 +2143,11 @@ async function handleApiRequest(url: URL, request: Request, env: Env): Promise<R
     return jsonResponse({ error: 'SIP-01 indexing is disabled on this relay' }, 404);
   }
 
-  const session = env.RELAY_DATABASE.withSession('first-unconstrained');
+  // Database initialization/migrations ran on the primary immediately before
+  // this handler. Start the API's first read on that same current version;
+  // first-unconstrained could select a lagging replica and report missing
+  // schema objects. Later queries in this session remain sequentially consistent.
+  const session = env.RELAY_DATABASE.withSession('first-primary');
 
   if (path === '/api/stats') {
     return jsonResponse(await sipApi.getSip01Stats(session));

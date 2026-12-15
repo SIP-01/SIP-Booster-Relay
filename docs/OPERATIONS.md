@@ -67,6 +67,16 @@ crash loses at most a few seconds of counts:
 - Cloudflare dashboard: Workers analytics, D1 size/reads/writes, DO request
   counts. Recommended alert: D1 size > 4 GB (free tier).
 
+### D1 session consistency
+
+Schema initialization and migrations are performed against D1's primary database.
+The relay therefore starts schema-dependent HTTP API sessions and new WebSocket
+sessions with `first-primary`. D1 then preserves sequential consistency for
+the rest of each session while allowing subsequent queries to use read replicas.
+Do not change these entry points to `first-unconstrained`: a newly selected
+replica can lag a recent migration and make `/api/health` or `/api/stats`
+report missing tables even though the primary schema is initialized.
+
 ## Tuning
 
 - Free Workers plan: ship **no** `[limits]` block (the Cloudflare API rejects

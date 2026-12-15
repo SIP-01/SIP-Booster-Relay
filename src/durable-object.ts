@@ -540,7 +540,7 @@ export class RelayWebSocket implements DurableObject {
     const host = request.headers.get('host') || url.host;
     const ip = url.searchParams.get('ip') || '';
 
-    const session = this.createSession(sessionId, server, 'first-unconstrained', host, [], undefined, undefined, undefined, ip);
+    const session = this.createSession(sessionId, server, 'first-primary', host, [], undefined, undefined, undefined, ip);
     this.sessions.set(sessionId, session);
 
     const attachment: SessionAttachment = {
