@@ -36,11 +36,17 @@ const health = await fetch(`${RELAY_URL}/api/health`).then((r) => r.json()).catc
 check('health: ok', health?.status === 'ok', JSON.stringify(health));
 check('health: schema_ok', health?.schema_ok === true);
 
-// 3. Search API shape (empty index is fine — shape matters)
-const search = await fetch(`${RELAY_URL}/api/search?q=lang%3Aen&limit=1`).then((r) => r.json()).catch(() => null);
-check('search: responds with events array', Array.isArray(search?.events));
+// 3. Database-backed SIP API. Empty datasets are fine; schema access must work.
+const statsResponse = await fetch(`${RELAY_URL}/api/stats`);
+const stats = await statsResponse.json().catch(() => null);
+check('stats: database-backed endpoint responds', statsResponse.ok && !!stats && typeof stats === 'object', JSON.stringify(stats)?.slice(0, 180));
 
-// 4. WebSocket: REQ roundtrip + invalid event rejection + COUNT
+// 4. Search API shape (empty index is fine — shape matters)
+const searchResponse = await fetch(`${RELAY_URL}/api/search?q=lang%3Aen&limit=1`);
+const search = await searchResponse.json().catch(() => null);
+check('search: responds with events array', searchResponse.ok && Array.isArray(search?.events), JSON.stringify(search)?.slice(0, 180));
+
+// 5. WebSocket: REQ roundtrip + invalid event rejection + COUNT
 const wsResults = await new Promise((resolve) => {
   const out = { eose: false, okInvalid: false, count: null };
   let ws;
