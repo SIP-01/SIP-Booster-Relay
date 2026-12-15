@@ -6354,7 +6354,7 @@ __name(shouldCheckForDuplicates, "shouldCheckForDuplicates");
 async function validateNIP05FromKind0(pubkey, env) {
   try {
     const filters = [{ kinds: [0], authors: [pubkey], limit: 1 }];
-    const result = await queryEvents(filters, "first-unconstrained", env);
+    const result = await queryEvents(filters, "first-primary", env);
     const metadataEvent = result.events?.[0] ?? null;
     if (!metadataEvent) {
       console.error(`No kind 0 metadata event found for pubkey: ${pubkey}`);
@@ -7426,7 +7426,7 @@ async function countEvents(filters, bookmark, env) {
 __name(countEvents, "countEvents");
 async function querySyncItems(filter, env) {
   await ensureDatabase(env.RELAY_DATABASE);
-  const session = env.RELAY_DATABASE.withSession("first-unconstrained");
+  const session = env.RELAY_DATABASE.withSession("first-primary");
   const conditions = [
     `NOT EXISTS (
       SELECT 1 FROM tags expiration_tag
@@ -7669,7 +7669,7 @@ async function handleApiRequest(url, request, env) {
     });
   }
   if (path === "/metrics" || path === "/api/metrics") {
-    const session2 = env.RELAY_DATABASE.withSession("first-unconstrained");
+    const session2 = env.RELAY_DATABASE.withSession("first-primary");
     const metrics = await getMetrics(session2);
     let counts = null;
     try {
@@ -7708,7 +7708,7 @@ async function handleApiRequest(url, request, env) {
     });
   }
   if (path === "/api/health") {
-    const session2 = env.RELAY_DATABASE.withSession("first-unconstrained");
+    const session2 = env.RELAY_DATABASE.withSession("first-primary");
     let events = 0;
     let schemaOk = false;
     try {
@@ -7732,7 +7732,7 @@ async function handleApiRequest(url, request, env) {
   if (!SIP01_INDEXING2) {
     return jsonResponse({ error: "SIP-01 indexing is disabled on this relay" }, 404);
   }
-  const session = env.RELAY_DATABASE.withSession("first-unconstrained");
+  const session = env.RELAY_DATABASE.withSession("first-primary");
   if (path === "/api/stats") {
     return jsonResponse(await getSip01Stats(session));
   }
@@ -9130,7 +9130,7 @@ var _RelayWebSocket = class _RelayWebSocket {
     const sessionId = crypto.randomUUID();
     const host = request.headers.get("host") || url.host;
     const ip = url.searchParams.get("ip") || "";
-    const session = this.createSession(sessionId, server, "first-unconstrained", host, [], void 0, void 0, void 0, ip);
+    const session = this.createSession(sessionId, server, "first-primary", host, [], void 0, void 0, void 0, ip);
     this.sessions.set(sessionId, session);
     const attachment = {
       sessionId,
