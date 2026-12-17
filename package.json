@@ -7,7 +7,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/NostrDanish/SIP-Booster-Relay.git"
+    "url": "https://github.com/SIP-01/SIP-Booster-Relay.git"
   },
   "scripts": {
     "build": "node scripts/build.mjs",
