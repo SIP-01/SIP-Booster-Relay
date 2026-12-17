@@ -2,7 +2,7 @@
 
 **Deploy your own decentralized search index node.**
 
-A serverless [SIP-01](https://github.com/NostrDanish/SIP-01) search index relay — Nostr **kind 39697** web-index observations on [Cloudflare Workers](https://workers.cloudflare.com/) + [D1](https://developers.cloudflare.com/d1/) + [Durable Objects](https://developers.cloudflare.com/durable-objects/).
+A serverless [SIP-01](https://github.com/SIP-01/SIP-01) search index relay — Nostr **kind 39697** web-index observations on [Cloudflare Workers](https://workers.cloudflare.com/) + [D1](https://developers.cloudflare.com/d1/) + [Durable Objects](https://developers.cloudflare.com/durable-objects/).
 
 > One shared decentralized index. Many independent indexers. Many independent search engines. No single owner.
 
@@ -41,12 +41,12 @@ This is a **fork of [Nosflare](https://github.com/Spl0itable/nosflare) (MIT)** t
 
 **One click** — Cloudflare clones the repo into your GitHub account, auto-provisions the D1 database + Durable Objects, builds, and deploys:
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/NostrDanish/SIP-Booster-Relay)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/SIP-01/SIP-Booster-Relay)
 
 Or with the wrangler CLI (Node.js ≥ 20, wrangler ≥ 4.45 auto-provisions D1 on first deploy):
 
 ```bash
-git clone https://github.com/NostrDanish/SIP-Booster-Relay.git
+git clone https://github.com/SIP-01/SIP-Booster-Relay.git
 cd SIP-Booster-Relay
 npm install
 $EDITOR src/config.ts     # relay name, mode, payment, indexer policy…
@@ -61,7 +61,7 @@ curl -H "Accept: application/nostr+json" https://your-relay.workers.dev
 # → "uncaged_index": { "sip01": true, "nip50": true, "nip77": true, … }
 ```
 
-Point [Crawlstr](https://github.com/NostrDanish/Crwalstr) or [indexstr](https://github.com/NostrDanish/indexstr) at `wss://your-relay.workers.dev` and watch the dashboard fill with observations.
+Point [Crawlstr](https://github.com/SIP-01/Crawlstr-v3) or [indexstr](https://github.com/SIP-01/indexstr-v3) at `wss://your-relay.workers.dev` and watch the dashboard fill with observations.
 
 The full, non-technical walkthrough lives at the relay's own **`/deploy`** page (and in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
 
